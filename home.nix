@@ -21,6 +21,10 @@
     ${pkgs.cowsay}/bin/cowsay -f dragon "CFA VAP Home Manager updated!" | ${pkgs.lolcat}/bin/lolcat
   '';
 
+  targets.genericLinux = {
+    enable = true;
+    gpu.enable = true;
+  };
   # Programs and pkgs:
 
   # Programs are preferrable to "pkgs" if they exist due to configurability;
@@ -38,6 +42,8 @@
     git = {
       enable = true;
       settings = {
+        user.name = "Ben Toh";
+        user.email = "tjk3@cdc.gov";
         init.defaultBranch = "main";
         pull.ff = "only";
       };
@@ -98,6 +104,15 @@
         touch ~/.vaprc
         source ~/.vaprc
       '';
+    };
+    ghostty = {
+      enable = true;
+      settings = {
+        font-size = 12;
+      };
+    };
+    github-copilot-cli = {
+      enable = true;
     };
 
   };

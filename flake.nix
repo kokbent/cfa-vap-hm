@@ -9,36 +9,39 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-system-graphics = {
+      url = "github:soupglasses/nix-system-graphics";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
-    { nixpkgs, home-manager, ... }:
+    { nixpkgs, home-manager, nix-system-graphics, ... }:
     let
       # Explicit target platform; builtins.currentSystem is unavailable in pure evaluation.
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
+      user = "tjk3";
+      homedir = "/home/tjk3";
+      release = "26.05";
     in
     {
       # Let `nix run . --impure` launch this flake's Home Manager CLI.
       packages.${system}.default = home-manager.packages.${system}.home-manager;
 
-      homeConfigurations =
-        let
-          user = builtins.getEnv "USER";
-          homedir = builtins.getEnv "HOME";
-          release = "26.05";
-        in
-        {
-          ${user} = home-manager.lib.homeManagerConfiguration {
-            inherit pkgs;
-            modules = [
-              ./home.nix
-              ./modules/R.nix
-            ];
-            extraSpecialArgs = {
-              inherit user homedir release;
-            };
-          };
+      homeConfigurations.${user} = home-manager.lib.homeManagerConfiguration {
+        inherit pkgs;
+        modules = [
+          ./home.nix
+          ./modules/R.nix
+          {
+            news.display = "silent";
+          }
+        ];
+        extraSpecialArgs = {
+          inherit user homedir release;
         };
+      };
     };
+
 }
